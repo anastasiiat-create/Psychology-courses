@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Quick Perception Test</title>
+  <style>
+    :root{
+      --bg: #07080c;
+      --bg2:#0b0d13;
+
+      --text: rgba(255,255,255,.90);
+      --muted: rgba(255,255,255,.58);
+      --line: rgba(255,255,255,.10);
+
+      --accent: #93a8bd;
+      --accent2:#6b778c;
+
+      --shadow: 0 14px 50px rgba(0,0,0,.55);
+      --radius: 18px;
+      --btnH: 52px;
+      --maxW: 560px;
+      --safeT: env(safe-area-inset-top, 0px);
+      --safeB: env(safe-area-inset-bottom, 0px);
+
+      --imgBg: rgba(255,255,255,.92);
+      --imgLine: rgba(0,0,0,.10);
+
+      /* NEW: brighter analysis palette */
+      --aGlow: rgba(140, 210, 255, .20);
+      --aGlow2: rgba(190, 150, 255, .14);
+      --aBar1: #8fd6ff;
+      --aBar2: #c6a8ff;
+      --aText: rgba(255,255,255,.96);
+      --aLine: rgba(255,255,255,.16);
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(900px 520px at 18% 0%, rgba(255,255,255,.10), transparent 62%),
+        radial-gradient(900px 520px at 88% 12%, rgba(255,255,255,.07), transparent 64%),
+        radial-gradient(900px 520px at 50% 100%, rgba(255,255,255,.06), transparent 62%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      color: var(--text);
+      padding: calc(16px + var(--safeT)) 14px calc(16px + var(--safeB));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .app{ width: min(var(--maxW), 100%); }
+
+    .top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom: 12px;
+      padding: 2px 4px;
+    }
+
+    .brand{ display:flex; flex-direction:column; gap:6px; }
+    .title{ font-size: 18px; letter-spacing: .2px; line-height: 1.15; margin:0; }
+    .subtitle{ margin:0; color: var(--muted); font-size: 13px; line-height:1.35; }
+
+    .pill{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space:nowrap;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      backdrop-filter: blur(6px);
+    }
+    .dot{
+      width:8px; height:8px; border-radius:999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 0 3px rgba(147,168,189,.10);
+    }
+
+    .card{
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    .content{
+      padding: 14px;
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+    }
+
+    .progressRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .progressText{ font-size: 12px; color: var(--muted); }
+    .progressBar{
+      flex:1; height: 8px; border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .progressFill{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(147,168,189,.95), rgba(107,119,140,.95));
+      border-radius: 999px;
+      transition: width 320ms ease;
+    }
+
+    .qTitle{ margin:0; font-size: 16px; line-height:1.25; letter-spacing:.2px; }
+    .hint{ margin:0; color: var(--muted); font-size: 13px; line-height:1.35; }
+
+    .imgWrap{
+      margin-top: 6px;
+      border-radius: 16px;
+      overflow:hidden;
+      border: 1px solid var(--imgLine);
+      background: var(--imgBg);
+      aspect-ratio: 3 / 4;
+      max-height: 62vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+
+    img{
+      width:100%;
+      height:100%;
+      object-fit: contain;
+      object-position: 50% 50%;
+      display:block;
+      background: transparent;
+      filter: contrast(1.03) saturate(.95);
+    }
+
+    .imgFallback{
+      position:absolute;
+      inset:0;
+      display:none;
+      padding: 16px;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      color: rgba(0,0,0,.55);
+      font-size: 13px;
+      line-height:1.35;
+    }
+
+    .choices{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    button{
+      appearance:none;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      border-radius: 14px;
+      min-height: var(--btnH);
+      padding: 12px 12px;
+      font-size: 15px;
+      line-height:1.15;
+      text-align:left;
+      cursor:pointer;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+      outline:none;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    button:active{ transform: scale(.99); }
+    button:hover{ background: rgba(255,255,255,.06); }
+    button:focus-visible{
+      border-color: rgba(147,168,189,.55);
+      box-shadow: 0 0 0 4px rgba(147,168,189,.14);
+    }
+    .arrow{ opacity:.55; font-size: 16px; }
+
+    .footer{
+      padding: 10px 14px 14px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+    .footer .btnRow{
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      width:100%;
+      max-width: 420px;
+    }
+
+    .linkBtn{
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 10px 14px;
+      min-height: 44px;
+      font-size: 13px;
+      text-align:center;
+      flex: 1 1 0;
+      justify-content:center;
+    }
+    .primary{
+      background: linear-gradient(135deg, rgba(147,168,189,.16), rgba(107,119,140,.16));
+      color: rgba(255,255,255,.90);
+      border-color: rgba(255,255,255,.14);
+    }
+
+    .hidden{ display:none !important; }
+
+    .resultTitle{
+      margin: 4px 0 0;
+      font-size: 18px;
+      line-height:1.2;
+      letter-spacing:.2px;
+    }
+    .resultDesc{
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height:1.45;
+    }
+
+    /* ==== NEW: brighter attention-grabbing analysis block ==== */
+    #resultArea{
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background:
+        radial-gradient(900px 200px at 50% 0%, var(--aGlow), transparent 70%),
+        radial-gradient(700px 240px at 10% 10%, var(--aGlow2), transparent 70%),
+        rgba(255,255,255,.02);
+    }
+
+    .breakdown{
+      margin-top: 10px;
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+    }
+
+    .row{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--aLine);
+      background: rgba(255,255,255,.03);
+    }
+
+    .rowTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-size: 13px;
+      color: rgba(255,255,255,.78);
+    }
+
+    .rowTop strong{
+      color: var(--aText);
+      letter-spacing: .2px;
+    }
+
+    .bar{
+      height: 13px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.18);
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.12);
+      position: relative;
+      box-shadow: 0 0 0 3px rgba(143,214,255,.06);
+    }
+
+    .bar > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--aBar1), var(--aBar2));
+      border-radius: 999px;
+      transition: width 560ms ease;
+      box-shadow: 0 10px 22px rgba(143,214,255,.18);
+    }
+
+    .bar::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        repeating-linear-gradient(
+          to right,
+          rgba(255,255,255,.20) 0px,
+          rgba(255,255,255,.20) 1px,
+          transparent 1px,
+          transparent 20%
+        );
+      mix-blend-mode: overlay;
+      opacity: .28;
+      pointer-events:none;
+    }
+
+    @media (max-width: 360px){
+      .title{ font-size: 17px; }
+      button{ font-size: 14px; }
+      .imgWrap{ max-height: 58vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Quick Perception Test">
+    <div class="top">
+      <div class="brand">
+        <h1 class="title">Quick Perception Test</h1>
+        <p class="subtitle">A tiny “what did you notice first?” quiz.</p>
+      </div>
+      <div class="pill" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="statusPill">Ready</span>
+      </div>
+    </div>
+
+    <section class="card" aria-live="polite">
+      <div class="content">
+
+        <div class="progressRow">
+          <div class="progressText" id="progressText">Question 1 of 5</div>
+          <div class="progressBar" aria-hidden="true"><div class="progressFill" id="progressFill"></div></div>
+        </div>
+
+        <div>
+          <h2 class="qTitle" id="questionTitle">What did you notice first?</h2>
+          <p class="hint" id="questionHint">Tap the option that matches your first impression.</p>
+        </div>
+
+        <div class="imgWrap">
+          <img id="quizImg" alt="" loading="eager" />
+          <div class="imgFallback" id="imgFallback">
+            Image couldn’t load. Please check your internet connection.
+          </div>
+        </div>
+
+        <div class="choices" id="choices"></div>
+
+        <div id="resultArea" class="hidden" aria-live="polite">
+          <h2 class="resultTitle" id="resultTitle"></h2>
+          <p class="resultDesc" id="resultDesc"></p>
+          <div class="breakdown" id="breakdown"></div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="btnRow">
+          <button class="linkBtn" id="backBtn" type="button">Back</button>
+          <button class="linkBtn primary" id="restartBtn" type="button">Restart</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const quiz = [
+      {
+        id: "duckRabbit",
+        title: "What did you notice first?",
+        hint: "Go with your very first impression.",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Duck-Rabbit_illusion.jpg?width=1100",
+        alt: "Ambiguous duck-rabbit drawing",
+        options: [{ text: "A rabbit" }, { text: "A duck" }]
+      },
+      {
+        id: "rubinVase",
+        title: "What do you see first?",
+        hint: "No overthinking — tap the closest match.",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Two_silhouette_profile_or_a_white_vase.svg?width=1100",
+        alt: "Rubin vase illusion (faces or vase)",
+        options: [{ text: "Two faces" }, { text: "A vase / goblet" }]
+      },
+      {
+        id: "wifeMother",
+        title: "What did you notice first?",
+        hint: "This classic illusion has two main interpretations.",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/My_Wife_and_My_Mother-in-Law.jpg?width=1100",
+        alt: "My Wife and My Mother-in-Law illusion",
+        options: [{ text: "A young woman" }, { text: "An older woman" }]
+      },
+      {
+        id: "allIsVanity",
+        title: "What did you see first?",
+        hint: "Pick the object that popped out immediately.",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Charles_Allan_Gilbert_-_All_is_Vanity.jpg?width=1100",
+        alt: "All is Vanity illusion",
+        options: [{ text: "A skull" }, { text: "A woman at a mirror" }]
+      },
+      {
+        id: "neckerCube",
+        title: "How does the cube feel at first glance?",
+        hint: "Pick the closest option.",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Necker_cube.svg?width=1100",
+        alt: "Necker cube illusion",
+        options: [{ text: "A stable 3D cube" }, { text: "A flipping / shifting cube" }]
+      }
+    ];
+
+    const RESULT_IMAGE = {
+      img: "https://i.pinimg.com/736x/bc/99/48/bc994877a608d88cad17233599a566b2.jpg",
+      alt: "Final analysis image"
+    };
+
+    const METRICS = ["Impulsiveness","Sociability","Stress","Solitude","Alienation"];
+
+    let step = 0;
+    let finalBars = null;
+
+    const statusPill = document.getElementById("statusPill");
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+    const quizImg = document.getElementById("quizImg");
+    const imgFallback = document.getElementById("imgFallback");
+    const questionTitle = document.getElementById("questionTitle");
+    const questionHint = document.getElementById("questionHint");
+    const choicesEl = document.getElementById("choices");
+
+    const resultArea = document.getElementById("resultArea");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultDesc = document.getElementById("resultDesc");
+    const breakdown = document.getElementById("breakdown");
+
+    const restartBtn = document.getElementById("restartBtn");
+    const backBtn = document.getElementById("backBtn");
+
+    function setStatus(text){ statusPill.textContent = text; }
+    function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function generateFinalBars(){
+      const obj = {};
+      METRICS.forEach(m => obj[m] = randInt(18, 92));
+      return obj;
+    }
+
+    function setImage(src, alt, fit = "contain", position = "50% 50%"){
+      imgFallback.style.display = "none";
+      quizImg.src = src;
+      quizImg.alt = alt || "";
+      quizImg.style.objectFit = fit;
+      quizImg.style.objectPosition = position;
+    }
+
+    function resetAll(){
+      step = 0;
+      finalBars = null;
+
+      resultArea.classList.add("hidden");
+      choicesEl.classList.remove("hidden");
+      questionTitle.classList.remove("hidden");
+      questionHint.classList.remove("hidden");
+
+      backBtn.disabled = true;
+      setStatus("Ready");
+      render();
+    }
+
+    function render(){
+      const total = quiz.length;
+
+      if (step >= total){
+        showResults();
+        return;
+      }
+
+      resultArea.classList.add("hidden");
+      choicesEl.classList.remove("hidden");
+      questionTitle.classList.remove("hidden");
+      questionHint.classList.remove("hidden");
+
+      const q = quiz[step];
+
+      progressText.textContent = `Question ${step + 1} of ${total}`;
+      progressFill.style.width = `${Math.round(((step) / total) * 100)}%`;
+
+      questionTitle.textContent = q.title;
+      questionHint.textContent = q.hint;
+
+      setImage(q.img, q.alt, "contain", "50% 50%");
+
+      choicesEl.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.innerHTML = `<span>${opt.text}</span><span class="arrow" aria-hidden="true">›</span>`;
+        btn.addEventListener("click", () => choose(idx));
+        choicesEl.appendChild(btn);
+      });
+
+      backBtn.disabled = (step === 0);
+      setStatus(`Q${step + 1}/${total}`);
+    }
+
+    function choose(){
+      step += 1;
+      setStatus("Next");
+      render();
+    }
+
+    function goBack(){
+      if (step <= 0) return;
+      step -= 1;
+      setStatus("Back");
+      render();
+    }
+
+    function showResults(){
+      progressText.textContent = `Done`;
+      progressFill.style.width = `100%`;
+      setStatus("Result");
+
+      setImage(RESULT_IMAGE.img, RESULT_IMAGE.alt, "cover", "50% 0%");
+
+      choicesEl.classList.add("hidden");
+      questionTitle.classList.add("hidden");
+      questionHint.classList.add("hidden");
+
+      if (!finalBars) finalBars = generateFinalBars();
+
+      resultTitle.textContent = "Your Analysis";
+      resultDesc.textContent = "A quiet profile. No explanations.";
+
+      breakdown.innerHTML = "";
+      METRICS.forEach(metric => {
+        const row = document.createElement("div");
+        row.className = "row";
+        const v = finalBars[metric];
+        row.innerHTML = `
+          <div class="rowTop">
+            <div><strong>${metric}</strong></div>
+          </div>
+          <div class="bar" aria-hidden="true"><div style="width:${v}%;"></div></div>
+        `;
+        breakdown.appendChild(row);
+      });
+
+      resultArea.classList.remove("hidden");
+    }
+
+    quizImg.addEventListener("error", () => {
+      imgFallback.style.display = "flex";
+    });
+
+    restartBtn.addEventListener("click", resetAll);
+    backBtn.addEventListener("click", goBack);
+
+    resetAll();
+  </script>
+</body>
+</html>
